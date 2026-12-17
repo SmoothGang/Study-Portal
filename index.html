@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Study Portal</title>
+  <style>
+    body { font-family: sans-serif; background: #121212; color: #fff; margin: 0; padding: 20px; text-align: center; }
+    input { padding: 10px; width: 300px; border-radius: 5px; border: none; margin-bottom: 20px; }
+    .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; }
+    .card { background: #1e1e1e; padding: 20px; border-radius: 8px; width: 160px; cursor: pointer; border: 1px solid #333; }
+    .card:hover { background: #2c2c2c; }
+    #player { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; }
+    iframe { width: 100%; height: 92%; border: none; }
+    .bar { height: 8%; background: #1e1e1e; display: flex; align-items: center; padding: 0 20px; }
+    button { background: #e53935; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Study Portal</h1>
+  <input type="text" id="search" placeholder="Search..." onkeyup="filterGames()">
+  <div class="grid" id="grid"></div>
+
+  <div id="player">
+    <div class="bar"><button onclick="closeGame()">← Back</button></div>
+    <iframe id="gameFrame" src=""></iframe>
+  </div>
+
+  <script>
+    let allGames = [];
+    fetch('games.json').then(res => res.json()).then(data => {
+      allGames = data;
+      render(allGames);
+    });
+
+    function render(list) {
+      document.getElementById('grid').innerHTML = list.map(g => 
+        `<div class="card" onclick="openGame('${g.url}')"><h3>${g.title}</h3><p>${g.category}</p></div>`
+      ).join('');
+    }
+
+    function filterGames() {
+      const q = document.getElementById('search').value.toLowerCase();
+      render(allGames.filter(g => g.title.toLowerCase().includes(q)));
+    }
+
+    function openGame(url) {
+      document.getElementById('gameFrame').src = url;
+      document.getElementById('player').style.display = 'block';
+    }
+
+    function closeGame() {
+      document.getElementById('gameFrame').src = '';
+      document.getElementById('player').style.display = 'none';
+    }
+
+    // Press backslash (\) to instantly disguise the tab
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '\\') {
+        document.title = 'Google Docs';
+        window.location.replace('https://google.com');
+      }
+    });
+  </script>
+</body>
+</html>
